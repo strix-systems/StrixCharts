@@ -18,31 +18,58 @@ StrixCharts is free. If you want to support my work, you can leave a tip at **[k
 
 ## What you need
 
-- A Windows 10 or 11 computer with an internet connection and a web browser (Edge, Chrome or Firefox).
+- A Windows 10 or 11 computer, a Mac, or a Linux computer, with an internet connection and a web browser (Edge,
+  Chrome, Firefox or Safari).
 - About 400 MB free disk space to start, plus roughly 5-12 MB for every day of BTC data you look at.
 - Access to Binance from your country (see [Limits](#limits)).
 
-You do not need Python, Node.js or any programming knowledge. You never have to type anything in a terminal.
+You do not need Python, Node.js or any programming knowledge. On Windows and on a Mac you never have to type
+anything in a terminal.
 
 ## Start it
 
 1. Download the app as a zip: on [its GitHub page](https://github.com/strix-systems/StrixCharts) click the green **Code** button, then **Download ZIP**.
-   Unzip it into a folder of your own, for example `Documents\StrixCharts`. Do not run it from inside the zip.
-2. Open that folder and double-click **`Start.bat`**.
-   - Windows may warn you the first time, because the file came from the internet and is not signed: on a blue
-     "Windows protected your PC" box click **More info**, then **Run anyway**; on a "Security Warning" box click **Run**.
-3. A black window opens. The first start takes a minute or two: it downloads a private copy of Python into this
-   folder (the `.tools` and `.venv` folders, about 300 MB). Later starts take a few seconds.
+   Unzip it into a folder of your own, for example `StrixCharts` in your Documents folder. Do not run it from inside the zip.
+2. Open that folder and start the app the way your computer needs (see [On Windows](#on-windows),
+   [On a Mac](#on-a-mac) or [On Linux](#on-linux) below). A window opens.
+3. The first start takes a minute or two: it downloads a private copy of Python into this folder (the `.tools` and
+   `.venv` folders, about 300 MB). Later starts take a few seconds.
 4. Your browser opens at **http://localhost:8765** with the app. (If it does not, open that address yourself. If
-   another program already uses that address, the app takes the next free one, 8766 and so on, and the black window
+   another program already uses that address, the app takes the next free one, 8766 and so on, and the window
    shows which.)
-5. Keep the black window open while you use the app. To stop the app, close the black window.
+5. Keep the window open while you use the app. To stop the app, close the window.
 
-If something goes wrong, the black window says what failed in plain words and waits for a key. The usual cause is
-no internet connection during the first start: connect and double-click `Start.bat` again. If it keeps failing,
-delete the `.venv` and `.tools` folders next to `Start.bat` and try again.
+If something goes wrong, the window says what failed in plain words. The usual cause is no internet connection
+during the first start: connect and start the app again. If it keeps failing, delete the `.venv` and `.tools`
+folders in the app's folder and try again.
 
-To remove the app, close the black window and delete the folder. Nothing else was changed on your computer.
+To remove the app, close the window and delete the folder. Nothing else was changed on your computer.
+
+### On Windows
+
+Double-click **`Start.bat`**. A black window opens.
+
+- Windows may warn you the first time, because the file came from the internet and is not signed: on a blue
+  "Windows protected your PC" box click **More info**, then **Run anyway**; on a "Security Warning" box click **Run**.
+- If something goes wrong, the black window waits for a key before it closes.
+
+### On a Mac
+
+Double-click **`Start.command`**. A Terminal window opens.
+
+- The first time, macOS says it could not check the file, because it came from the internet and is not signed:
+  click **Done**, open **System Settings**, then **Privacy & Security**, scroll down and click **Open Anyway** next to
+  "Start.command", and confirm. After that a double-click is enough.
+- If a double-click opens the file in a text editor instead, open **Terminal** (in Applications, Utilities), type
+  `bash` followed by a space, drag `start.sh` from the app's folder into the Terminal window and press Enter.
+- To stop the app, close the Terminal window (or press Control-C in it).
+
+### On Linux
+
+Open a terminal in the app's folder and type `bash start.sh`. To stop the app, close the terminal or press Ctrl+C.
+
+On a Mac or Linux computer that already has [uv](https://docs.astral.sh/uv/) or Python 3.12 to 3.14, the start
+uses that instead of downloading its own Python (see [For developers](#for-developers)).
 
 ## First steps
 
@@ -268,6 +295,28 @@ That is roughly 4-9 MB per BTCUSDT day (12 MB on a wild day like 2025-10-10).
 
 ## For developers
 
+The server needs Python 3.13 (3.12 and 3.14 work too) with the packages in `requirements.txt`, in a `.venv` folder
+next to them. The start scripts set that up by themselves:
+
+```
+Start.bat                # Windows: a private uv in .tools, Python 3.13 in .venv
+./start.sh               # macOS / Linux: uv if installed, else venv + pip, else a private uv in .tools
+./start.sh --uv          # set up with uv (yours, or a private one in .tools)
+./start.sh --pip         # set up with python -m venv + pip (PYTHON=/path/to/python picks the Python)
+./start.sh --no-browser  # any other option goes to the server
+```
+
+The route only matters while `.venv` is set up; delete `.venv` to set it up again another way. The scripts
+reinstall by themselves when `requirements.txt` changes. To do it by hand:
+
+```
+uv venv --python 3.13 .venv && uv pip install -r requirements.txt        # with uv
+python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt    # with pip (Windows: .venv\Scripts\pip)
+.venv/bin/python -m server --no-browser                                  # http://localhost:8765
+```
+
+The frontend:
+
 ```
 cd frontend
 npm install
@@ -289,7 +338,7 @@ its depth stream), a missed update, a lost change and a symbol switch.
 ## Licence
 
 StrixCharts is free software under the MIT licence: you may use, copy, change and share it. The full text is in
-the `LICENSE` file next to `Start.bat`.
+the `LICENSE` file next to `Start.bat` and `start.sh`.
 
 Charts by [TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/) (Apache License 2.0,
 © TradingView, Inc.).
