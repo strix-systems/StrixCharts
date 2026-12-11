@@ -26,6 +26,8 @@ import { Heatmap } from "./heatmap";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
+  toolbar: document.querySelector<HTMLElement>(".toolbar")!,
+  tbMore: $<HTMLButtonElement>("tb-more"),
   symbol: $<HTMLSelectElement>("symbol"),
   start: $<HTMLInputElement>("start"),
   end: $<HTMLInputElement>("end"),
@@ -246,6 +248,7 @@ function syncAutoScale() {
   btn.title = on ? "Auto scale is on: the price axis fits the candles in view (click to turn off)"
     : "Auto scale is off since you dragged the price axis (click, or double-click the price axis, to turn it on)";
   const w = ps.width();
+  if (w > 0) els.legend.style.maxWidth = `calc(100% - ${Math.round(w) + 14}px)`; // (a narrow chart: the legend wraps before the price axis)
   if (pane && w > 0) {
     btn.style.width = `${w - 8}px`;
     btn.style.top = `${pane.getHeight() - (btn.offsetHeight || 20) - 3}px`; // (its height grows with the text size)
@@ -289,6 +292,22 @@ function setStatus(msg: string, error = false) {
   els.status.textContent = msg;
   els.status.classList.toggle("error", error);
   els.status.title = msg;
+}
+
+/** Keep an open popover inside the window: move it sideways if it sticks out, and cap its height (it then scrolls).
+ *  Its bar is zoomed by the text size, so screen pixels are turned into the popover's own CSS pixels. */
+function fitPopover(pop: HTMLElement) {
+  pop.style.translate = "";
+  pop.style.maxHeight = "";
+  const r = pop.getBoundingClientRect();
+  if (!r.width || !pop.offsetWidth) return; // (not shown)
+  const zoom = r.width / pop.offsetWidth, m = 8;
+  let dx = 0;
+  if (r.right > innerWidth - m) dx = innerWidth - m - r.right;
+  if (r.left + dx < m) dx = m - r.left;
+  if (dx) pop.style.translate = `${dx / zoom}px 0`;
+  const room = innerHeight - r.top - m;
+  if (r.height > room) pop.style.maxHeight = `${Math.max(120, room) / zoom}px`;
 }
 
 let overlayCancel: (() => void) | null = null;
@@ -1787,8 +1806,18 @@ async function init() {
       for (const c of document.querySelectorAll(".btn.caret")) c.classList.remove("open");
       pop.classList.toggle("hidden", !open);
       caret.classList.toggle("open", open);
+      if (open) fitPopover(pop);
     };
   }
+  window.addEventListener("resize", () => {
+    for (const p of document.querySelectorAll<HTMLElement>(".popover:not(.hidden)")) fitPopover(p);
+  });
+  // ---- small screens: the second toolbar row (timeframes, features, panes) folds away
+  els.tbMore.onclick = (e) => {
+    e.stopPropagation();
+    const open = els.toolbar.classList.toggle("more-open");
+    els.tbMore.setAttribute("aria-expanded", String(open));
+  };
   for (const pop of document.querySelectorAll<HTMLElement>(".popover")) pop.onclick = (e) => e.stopPropagation();
   document.addEventListener("click", () => {
     for (const p of document.querySelectorAll(".popover:not(.lv-panel)")) p.classList.add("hidden");
@@ -1878,7 +1907,12 @@ async function init() {
   for (const [k, name] of Object.entries(TEXT_SIZE_NAMES)) els.textSize.add(new Option(name, k));
   els.textSize.value = ui.size;
   els.textSize.onchange = () => { els.textSize.blur(); applyTextSize(els.textSize.value as TextSize); };
-  const panelShown = () => els.lvPanel.classList.toggle("hidden", !(els.lvFillInfo.matches(":hover") || els.lvFillInfo.classList.contains("pinned")));
+  const panelShown = () => {
+    const show = els.lvFillInfo.matches(":hover") || els.lvFillInfo.classList.contains("pinned");
+    const was = !els.lvPanel.classList.contains("hidden");
+    els.lvPanel.classList.toggle("hidden", !show);
+    if (show && !was) fitPopover(els.lvPanel);
+  };
   els.lvFillInfo.onmouseenter = panelShown;
   els.lvFillInfo.onmouseleave = panelShown;
   els.lvFillInfo.onclick = (e) => { if (els.lvPanel.contains(e.target as Node)) return; els.lvFillInfo.classList.toggle("pinned"); panelShown(); };

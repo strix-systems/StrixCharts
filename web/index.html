@@ -5,20 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./strix-mark.svg" />
     <title>StrixCharts</title>
-    <script type="module" crossorigin src="./assets/index-Dm6hhRFw.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-sMFSjG0b.css">
+    <script type="module" crossorigin src="./assets/index-dTdYLalU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CAIc3i92.css">
   </head>
   <body>
     <header class="toolbar">
-      <div class="brand"><img class="brand-mark" src="./strix-mark.svg" alt="" />StrixCharts</div>
+      <div class="brand" title="StrixCharts"><img class="brand-mark" src="./strix-mark.svg" alt="" /><span class="brand-name">StrixCharts</span></div>
 
-      <div class="group">
+      <div class="group tb-data">
         <label class="field">
-          <span>Symbol</span>
-          <select id="symbol"></select>
+          <span class="opt-label">Symbol</span>
+          <select id="symbol" title="Symbol"></select>
         </label>
         <label class="field date-field">
-          <span>From</span>
+          <span class="opt-label">From</span>
           <button class="btn date-btn" data-for="start" title="First day (UTC)"></button>
           <input id="start" type="date" class="date-native" tabindex="-1" />
         </label>
@@ -30,9 +30,9 @@
         <button id="load" class="btn primary">Load</button>
       </div>
 
-      <div class="group tf-group" id="timeframes"></div>
+      <div class="group tf-group tb-tf" id="timeframes"></div>
 
-      <div class="group">
+      <div class="group tb-features">
         <!-- Footprint -->
         <div class="split">
           <button id="fp-toggle" class="btn" title="Turn every candle into a footprint (bid x ask volume per price row)">Footprint</button>
@@ -186,7 +186,7 @@
         </div>
       </div>
 
-      <div class="group pane-wrap">
+      <div class="group pane-wrap tb-panes">
         <div class="group tf-group" id="pane-toggles" title="Show or hide indicator panes"></div>
         <div id="cvd-pop" class="popover hidden">
           <div class="pop-title">CVD (cumulative volume delta)</div>
@@ -200,7 +200,7 @@
         </div>
       </div>
 
-      <div class="group tf-group mode-switch" id="mode-switch" title="History, replay or live">
+      <div class="group tf-group mode-switch tb-mode" id="mode-switch" title="History, replay or live">
         <button class="btn" data-mode="history" title="History: the days you loaded">History</button>
         <button class="btn" data-mode="replay" title="Replay: play a day back as it happened">Replay</button>
         <button class="btn" data-mode="live" title="Live data from Binance, trade by trade"><span class="lv-dot"></span>Live</button>
@@ -210,7 +210,7 @@
       <button id="lv-toggle" class="btn hidden" title="Live data from Binance, trade by trade"><span class="lv-dot"></span>Live</button>
       <button id="dom-toggle" class="btn live-only" title="Order book ladder (DOM), live mode only">DOM</button>
       <div class="split live-only" id="hm-split">
-        <button id="hm-toggle" class="btn" title="Liquidity heatmap (beta), live mode only">Heatmap (beta)</button>
+        <button id="hm-toggle" class="btn" title="Liquidity heatmap (beta), live mode only">Heatmap<span class="beta"> (beta)</span></button>
         <button class="btn caret" data-pop="hm-pop" title="Heatmap settings">&#9662;</button>
         <div id="hm-pop" class="popover hidden">
           <div class="pop-title">Liquidity heatmap (beta)</div>
@@ -233,6 +233,9 @@
           <div class="pop-note">Saved in this browser.</div>
         </div>
       </div>
+      <!-- narrow windows: the toolbar in two tidy rows (this break), on small screens the second row folds away -->
+      <button id="tb-more" class="btn tb-more" title="Show or hide timeframes, features and panes" aria-expanded="false">&#9776;&#xFE0E;</button>
+      <div class="tb-break" aria-hidden="true"></div>
     </header>
 
     <div id="live-bar" class="replay-bar live-bar hidden">
@@ -344,14 +347,14 @@
     <footer class="statusbar">
       <span id="status" class="status"></span>
       <span class="spacer"></span>
-      <span id="source">Historical · Binance USDT-M futures (data.binance.vision)</span>
-      <span class="foot-sep">·</span>
-      <span>Times in UTC</span>
-      <span class="foot-sep">·</span>
+      <span id="source" class="foot-source">Historical · Binance USDT-M futures (data.binance.vision)</span>
+      <span class="foot-sep foot-source-sep">·</span>
+      <span class="foot-utc">Times in UTC</span>
+      <span class="foot-sep foot-utc">·</span>
       <a class="foot-link" href="./help" target="_blank" rel="noopener" title="How to use StrixCharts (opens the README)">Help</a>
       <a class="foot-link yt-link" href="https://www.youtube.com/@strix.systems" target="_blank" rel="noopener" title="StrixCharts on YouTube">&#9654;&#xFE0E; YouTube</a>
       <span class="foot-brand"><img src="./strix-mark.svg" alt="" />StrixCharts <span id="version"></span></span>
     </footer>
-
+
   </body>
 </html>

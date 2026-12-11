@@ -385,3 +385,102 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .welcome-tag { color: var(--text); margin-bottom: 6px; }
 .welcome-card .yt-link { color: var(--on); text-decoration: none; font-weight: 600; }
 .welcome-card .yt-link:hover { text-decoration: underline; }
+
+/* ======================================================================
+   Responsive layout: the toolbar, the bars and the popovers fit any window.
+   Container queries measure each bar in its own (text-size zoomed) units, so
+   the breakpoints follow the Text size setting by themselves. (A container
+   query cannot style the container itself: spacing is on the items.)
+   ====================================================================== */
+
+/* toolbar: one row when it fits; two tidy rows below that (data and modes on top,
+   timeframes / features / panes below); compact; on small screens the second row folds away (☰) */
+.toolbar { container: toolbar / inline-size; gap: 0; padding: 5px 0 5px 14px; }
+.toolbar > * { flex-shrink: 0; margin: 3px 18px 3px 0; }
+.toolbar > .spacer { margin-right: 0; }
+.tb-more, .tb-break { display: none; }
+.tb-more { padding: 3px 9px; font-size: 15px; color: var(--muted); }
+.toolbar.more-open .tb-more { color: var(--on); border-color: var(--on-border); background: var(--on-bg); }
+.toolbar > .tb-break { flex-basis: 100%; height: 0; margin: 0; }
+/* the order of the two-row layout: top = brand, data, modes (DOM, heatmap), settings; below = timeframes, features, panes */
+.toolbar > .brand { --tb-order: 1; }
+.toolbar > .tb-data { --tb-order: 2; }
+.toolbar > .tb-mode { --tb-order: 3; }
+.toolbar > #dom-toggle, .toolbar > #hm-split { --tb-order: 4; }
+.toolbar > .spacer { --tb-order: 5; }
+.toolbar > .settings { --tb-order: 6; }
+.toolbar > .tb-more { --tb-order: 7; }
+.toolbar > .tb-break { --tb-order: 8; }
+.toolbar > .tb-tf { --tb-order: 9; }
+.toolbar > .tb-features { --tb-order: 10; }
+.toolbar > .tb-panes { --tb-order: 11; }
+
+/* one row needs about 2010px (2240px in live, with DOM and heatmap); measured at text size 1 */
+@container toolbar (max-width: 2010px) {
+  .toolbar > * { order: var(--tb-order, 0); }
+  .toolbar > .tb-break { display: block; }
+}
+@container toolbar (max-width: 2240px) {
+  .toolbar:has(> #dom-toggle:not(.off)) > * { order: var(--tb-order, 0); }
+  .toolbar:has(> #dom-toggle:not(.off)) > .tb-break { display: block; }
+}
+/* two full rows need about 1130px: below that, shorter labels and tighter buttons */
+@container toolbar (max-width: 1140px) {
+  .toolbar > * { margin-right: 10px; }
+  .toolbar > .spacer { margin-right: 0; }
+  .toolbar .brand-name, .toolbar .opt-label, #hm-toggle .beta { display: none; }
+  .toolbar .tb-data, .toolbar .tb-features { gap: 6px; }
+  .toolbar .btn { padding-left: 9px; padding-right: 9px; }
+  .toolbar .split > .btn.caret, .toolbar .split > .btn.icon { padding-left: 5px; padding-right: 5px; }
+  .toolbar .tf-group .btn { padding: 4px 6px; }
+  .toolbar .tf-group .btn.caret { padding: 4px 4px; }
+  .toolbar .mode-switch .btn { padding: 4px 8px; }
+}
+@container toolbar (max-width: 720px) {
+  .toolbar > * { margin-right: 8px; }
+  .toolbar > .spacer { margin-right: 0; }
+  .toolbar > :is(.tb-data, .tb-tf, .tb-features, .tb-panes) { flex-shrink: 1; min-width: 0; flex-wrap: wrap; row-gap: 6px; }
+  .toolbar > .tb-more { display: inline-block; }
+  .toolbar:not(.more-open) > :is(.tb-tf, .tb-features, .tb-panes, #dom-toggle, #hm-split, .tb-break) { display: none !important; }
+  .toolbar .date-btn { min-width: 0; white-space: nowrap; }
+}
+@container toolbar (max-width: 480px) {
+  .toolbar > .brand { display: none; }
+}
+
+/* popovers: never wider or taller than the window (main.ts moves them into view and caps the height) */
+.popover { width: max-content; max-width: calc(100vw / var(--ts) - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.popover .row, .popover .pair, .popover .checks, .seg { flex-wrap: wrap; }
+.popover .row:not(.check) > :last-child { margin-left: auto; }
+#hm-pop { width: min(340px, calc(100vw / var(--ts) - 16px)); }
+.hm-row { grid-template-columns: minmax(0, 130px) minmax(0, 150px) 32px; }
+.lv-panel { width: min(360px, calc(100vw / var(--ts) - 16px)); }
+
+/* status bar: an error message has priority; the data source gives way first, then the rest */
+.statusbar { container: statusbar / inline-size; white-space: nowrap; }
+.statusbar > * { flex: none; }
+.statusbar > .spacer { flex: 1 1 0; }
+.statusbar .status { flex: 0 1 auto; min-width: 0; max-width: none; }
+.statusbar .foot-source { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@container statusbar (max-width: 980px) { .foot-source, .foot-source-sep { display: none; } }
+@container statusbar (max-width: 640px) { .foot-utc, .foot-brand #version { display: none; } }
+@container statusbar (max-width: 480px) { .foot-brand, .foot-link.yt-link { display: none; } }
+
+/* replay and live bars wrap; their separators make no sense on a wrapped line */
+.replay-bar { container: bar / inline-size; row-gap: 6px; }
+.replay-bar .field { white-space: nowrap; }
+.lv-notice { min-width: 0; }
+.lv-fill-group { flex-wrap: wrap; row-gap: 6px; min-width: 0; max-width: 100%; }
+.lv-fill-info { min-width: 0; max-width: 100%; }
+.lv-fill-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* chart legend: wraps before the price axis (main.ts caps its width) */
+#legend { flex-wrap: wrap; row-gap: 0; }
+@container bar (max-width: 760px) { .replay-bar .sep { display: none; } }
+
+/* cards on the chart stay inside it */
+.overlay-card { min-width: min(340px, calc(100vw / var(--ts) - 32px)); max-width: calc(100vw / var(--ts) - 32px); }
+.welcome-card { max-width: min(560px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto; }
+
+/* the Auto button covers the price label under it (its "on" colour alone is see-through) */
+.auto-scale.active { background: linear-gradient(var(--on-bg), var(--on-bg)) var(--panel); }

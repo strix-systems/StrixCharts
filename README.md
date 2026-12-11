@@ -247,6 +247,9 @@ To free disk space, close the app and delete folders inside `data/days`, or the 
   the present, **Live** (or **Go live**) carries on live.
 - **Settings** (the gear at the right of the toolbar): **Text** size: Small, Normal, Large or Extra large. It changes all text together, buttons and bars,
   chart axes, legends, footprint numbers and labels, and is remembered in this browser.
+- **Any window size**: the toolbar fits itself to the window (one row on a wide screen, two rows on a smaller one,
+  with shorter labels). On a small screen, or with a large text size, the **☰** button at the top right shows and
+  hides the timeframes, features and panes. Settings panels always open inside the window.
 - Scroll to zoom, drag to pan. **Auto scale** (on by default): the price axis fits the candles in view as you scroll.
   Dragging the price axis stretches prices and turns auto scale off; double-click the price axis or press the small
   **Auto** button in its bottom corner to turn it back on. A new symbol or date range always starts with auto scale on.
