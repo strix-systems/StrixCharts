@@ -9,6 +9,7 @@ import {
 } from "./api";
 import { CandleView, VwapView, emptyCandles, type VwapHistory } from "./engine";
 import { Replay, SPEEDS } from "./replay";
+import { LocalLive } from "./local_live";
 import { Live } from "./live";
 import { Countdown, IncompleteMarks } from "./marks";
 import { cancelReplayFill, getAfterRange, prepareReplay, setLiveFill, type LiveStatus, type ReplayPlan } from "./api";
@@ -282,6 +283,7 @@ let lastCrosshair: MouseEventParams | null = null;
 
 // bar replay: the engine plays, these turn its data into candles / VWAP for the current timeframe
 let replay: Replay | Live | null = null; // the engine session: a replay, or live data
+let localLive: LocalLive | null = null;
 const isLive = (r: unknown): r is Live => r instanceof Live;
 let replayOpening = 0;            // token: a newer start/exit cancels an older one still loading
 let candleView: CandleView | null = null;
@@ -1511,15 +1513,15 @@ function syncModeSwitch() {
   for (const b of document.querySelectorAll<HTMLButtonElement>("#mode-switch [data-mode]")) {
     b.classList.toggle("active", b.dataset.mode === m);
     b.dataset.title ??= b.title;
-    b.disabled = local && b.dataset.mode === "live";
-    b.title = b.disabled ? `${els.symbol.value} ${LOCAL_ONLY}` : b.dataset.title;
+    b.disabled = false;
+    b.title = b.dataset.title;
   }
 }
 /** The switch only uses the routes the separate buttons used before (Replay, Live, Exit replay, Exit live, Go live). */
 function switchMode(target: Mode) {
   const m = currentMode(), r = replay;
   if (target === m) return;
-  if (target === "live" && isLocal(els.symbol.value || state.symbol)) return setStatus(`${els.symbol.value} ${LOCAL_ONLY}`, true);
+  if (target === "live" && isLocal(els.symbol.value || state.symbol)) { void startLocalLive(); return; }
   if (target === "history") {
     if (m === "live") return exitReplay();                       // = Exit live
     if ((r && !isLive(r)) || replayStarting) {                   // a replay running or still opening: = Exit replay ...
@@ -2200,6 +2202,65 @@ async function init() {
     writeUrl(state);
     setStatus("Pick a symbol and dates, then press Load");
   }
+
+  // Keep date-picker max in sync with today (handles midnight rollover without full reload)
+  setInterval(() => { try { syncLocalDates(false); } catch (_) {} }, 60_000);
 }
+
+
+async function startLocalLive(): Promise<void> {
+  const symbol = els.symbol.value || state.symbol;
+  if (!isLocal(symbol)) return;
+  // Already running? restart with the new symbol
+  if (localLive) { localLive.close(); localLive = null; }
+  const nowSec = Math.floor(Date.now() / 1000);
+  // Ensure there is a replay session on today's date so we have an engine to feed.
+  const todayIso = new Date(nowSec * 1000).toISOString().slice(0, 10);
+  const yesterdayIso = new Date((nowSec - 86400) * 1000).toISOString().slice(0, 10);
+  if (!replay || state.symbol !== symbol || state.end !== todayIso) {
+    state.symbol = symbol;
+    state.start = yesterdayIso;
+    state.end = todayIso;
+    syncControls();
+    try {
+      await startReplay(nowSec, undefined);
+    } catch (e) {
+      setStatus("Local live: replay setup failed: " + (e as Error).message, true);
+      return;
+    }
+    if (!replay) {
+      setStatus("Local live: no replay engine", true);
+      return;
+    }
+    // Fast-forward to now
+    replay.speed = 100000;
+    replay.play();
+    const deadline = performance.now() + 4000;
+    while (!replay.ended && performance.now() < deadline && replay.now < nowSec) {
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    replay.pause();
+  }
+  if (!replay) return;
+  const dp = (replay as any).info?.dp ?? 2;
+  const sinceMs = replay.engine.now * 1000;
+  const live = new LocalLive(replay.engine, symbol, dp, {
+    onAdvance: () => { try { advanceReplay(); } catch (e) { console.error(e); } },
+    onError: (msg) => setStatus("Local live: " + msg, true),
+    onClosed: () => { localLive = null; },
+  });
+  try {
+    await live.open(sinceMs);
+    localLive = live;
+    state.live = true;
+    els.rpBar.classList.add("hidden");
+    els.lvBar.classList.remove("hidden");
+    syncModeSwitch();
+    setStatus(`Live · ${symbol} (local)`, false);
+  } catch (e) {
+    setStatus("Local live open failed: " + (e as Error).message, true);
+  }
+}
+
 
 init();
