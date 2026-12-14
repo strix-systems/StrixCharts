@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import archive, bars, live, local, store
+from . import archive, bars, live, local, local_live, store
 from .config import DATA_DIR, MAX_DAYS, ROOT, SYMBOLS, TEST_HOOKS, TIMEFRAMES, VERSION, WEB_DIR
 
 app = FastAPI(title="StrixCharts")
@@ -119,6 +119,9 @@ def get_candles(symbol: str, start: date, end: date, tf: str = "1m", cvd: str = 
 
 @app.get("/api/footprint")
 def get_footprint(symbol: str, start: date, end: date, tf: str, row: float, t_from: int, t_to: int):
+    # Empty range (local symbols where history ends yesterday but UI asks for today): return empty frame
+    if end < start:
+        return JSONResponse({"rows": [], "t": [], "tick": SYMBOLS[symbol]["tick"] if symbol in SYMBOLS else 0.25})
     _validate(symbol, start, end)
     if tf not in TIMEFRAMES:
         raise HTTPException(400, f"Unknown timeframe {tf}")
@@ -379,6 +382,13 @@ async def live_fill(req: FillRequest):
     s = await _service(req.symbol)
     s.fill_hours = None if req.hours is None else max(0.0, min(48.0, req.hours))
     return s.status()
+
+
+@app.websocket("/api/local/live/ws")
+async def local_live_ws(ws: WebSocket, symbol: str, since: int = 0):
+    """Live tail of today's CSV for a local symbol. Pushes trade batches as JSON."""
+    await ws.accept()
+    await local_live.stream_local_live(ws, symbol, since_ms=since)
 
 
 @app.websocket("/api/live/ws")
