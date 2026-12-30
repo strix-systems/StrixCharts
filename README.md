@@ -2,6 +2,8 @@
 
 <img src="frontend/public/owl-192.png" width="96" align="right" alt="StrixCharts owl">
 
+> **For newer versions, see my free Skool community: [skool.com/strix-systems-3975](https://www.skool.com/strix-systems-3975)**<br>
+> This page stays at v1.1. Version 1.2 adds gamma levels and a few other updates.
 
 Free order flow charts: Binance USDT-M futures (history, replay, live), and any market from
 [your own trade files](#your-own-data) (history and replay).
@@ -18,6 +20,8 @@ Download and source code: **[github.com/strix-systems/StrixCharts](https://githu
 but not to sell (see [Licence](#licence)).
 
 StrixCharts is free. If you want to support my work, you can leave a tip at **[ko-fi.com/strixsystems](https://ko-fi.com/strixsystems)**.
+
+Thanks to **[AD0791](https://github.com/AD0791)** for the Mac and Linux start files and for making the layout fit any window size.
 
 ## What you need
 
@@ -59,8 +63,8 @@ Double-click **`Start.bat`**. A black window opens.
 
 ### On a Mac
 
-> **Not verified by Strix Systems.** The Mac and Linux start (`Start.command`, `start.sh`) was contributed by a
-> user of the app and tested by them on a Mac with an Apple processor. StrixCharts is built and tested on Windows:
+> **Not verified by Strix Systems.** The Mac and Linux start (`Start.command`, `start.sh`) was contributed by
+> [AD0791](https://github.com/AD0791), a user of the app and tested by them on a Mac with an Apple processor. StrixCharts is built and tested on Windows:
 > on a Mac or on Linux it may not work, and I cannot help with problems there yet.
 
 Double-click **`Start.command`**. A Terminal window opens.
